@@ -41,7 +41,7 @@ export default function ProductView({ p, start, crumb }: { p: Product; start: nu
       <div className="wrap grid gap-8 py-6 lg:grid-cols-[1.25fr_1fr] lg:gap-14 lg:py-10">
         <div className="min-w-0 lg:sticky lg:top-24 lg:self-start">
           <div className="relative">
-            <div ref={strip} onScroll={(e) => setImg(Math.round(e.currentTarget.scrollLeft / e.currentTarget.clientWidth))} className="no-bar -mx-5 flex snap-x snap-mandatory overflow-x-auto sm:mx-0 sm:rounded-3xl" tabIndex={0} aria-label={p.name}>
+            <div key={c.id} ref={strip} onScroll={(e) => setImg(Math.round(e.currentTarget.scrollLeft / e.currentTarget.clientWidth))} className="no-bar -mx-5 flex animate-[fadeIn_.45s] snap-x snap-mandatory overflow-x-auto sm:mx-0 sm:rounded-3xl" tabIndex={0} aria-label={p.name}>
               {(c.images.length ? c.images : ["/shoes/campaign.jpg"]).map((src, i) => <div key={src + i} className="relative aspect-square w-full shrink-0 snap-center" style={{ background: c.bg }}><Photo src={src} alt={`${p.name} ${c.name} ${i + 1}`} fill priority={i === 0} sizes="(min-width:1024px) 55vw, 100vw" className="object-cover" /></div>)}
             </div>
             {c.images.length > 1 && <span className="pointer-events-none absolute bottom-4 right-2 rounded-full bg-black/60 px-3 py-1 text-sm font-semibold text-white sm:right-4">{img + 1} / {c.images.length}</span>}

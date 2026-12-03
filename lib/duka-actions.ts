@@ -6,7 +6,8 @@ import { join } from "node:path";
 import { revalidateTag } from "next/cache";
 import { cookies } from "next/headers";
 import { adminClient, asStaff, StoreError, userClient } from "./db";
-import { demoMode, SUPABASE_URL } from "./mode";
+import { createClient } from "@supabase/supabase-js";
+import { demoMode, siteUrl, SUPABASE_KEY, SUPABASE_URL } from "./mode";
 import { TAG } from "./shop";
 import type { DukaData, Order, OrderStatus, Product, Sales, Staff } from "./types";
 
@@ -43,6 +44,34 @@ export async function signIn(email: string, password: string): Promise<R<null>> 
 export async function signOut() {
   if (demoMode) (await cookies()).delete("duka_demo");
   else await (await userClient()).auth.signOut();
+}
+/** From an emailed invite or reset link: sets the password and signs the person in. */
+export async function acceptLink(access: string, refresh: string, password: string): Promise<R<null>> {
+  return run(async () => {
+    if (demoMode) throw new StoreError("demo");
+    if (String(password).length < 8) throw new StoreError("short");
+    const sb = await userClient();
+    const { error } = await sb.auth.setSession({ access_token: String(access), refresh_token: String(refresh) });
+    if (error) throw new StoreError("expired");
+    const { error: bad } = await sb.auth.updateUser({ password: String(password) });
+    const same = !!bad && /different|same/i.test(bad.message); // already their password: just let them in
+    if (bad && !same) { await sb.auth.signOut(); throw new StoreError(/weak|short|least/i.test(bad.message) ? "short" : "expired"); }
+    const { data } = await sb.rpc("duka_me");
+    if (!data) { await sb.auth.signOut(); throw new StoreError("not_linked"); }
+    return null;
+  }, false);
+}
+/** Always says yes, so nobody can find out which emails have a login. */
+export async function forgotPassword(email: string): Promise<R<null>> {
+  return run(async () => {
+    if (demoMode) throw new StoreError("demo");
+    // not the cookie client: the link must also open on another phone
+    const sb = createClient(SUPABASE_URL, SUPABASE_KEY, { auth: { persistSession: false, autoRefreshToken: false, flowType: "implicit" } });
+    const { error } = await sb.auth.resetPasswordForEmail(String(email).trim(), { redirectTo: `${siteUrl()}/duka` });
+    if (error?.status === 429) throw new StoreError("too_many");
+    if (error) console.error("[duka] reset email", error.code);
+    return null;
+  }, false);
 }
 export async function changePassword(password: string): Promise<R<null>> {
   return run(async () => {

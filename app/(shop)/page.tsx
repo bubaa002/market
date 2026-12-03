@@ -34,7 +34,7 @@ export default async function Home() {
       {reviews.count > 0 && (
         <section className="py-20 sm:py-28">
           <div className="wrap"><div className="mb-10 flex flex-wrap items-end justify-between gap-6"><h2 className="h1">{Number(reviews.average).toFixed(1)}<span className="text-accent-deep">★</span></h2><p className="text-black/65">{t.reviewsFrom(reviews.count)}</p></div>
-            <div className="no-bar -mx-5 flex snap-x gap-4 overflow-x-auto px-5 sm:mx-0 sm:grid sm:grid-cols-2 sm:px-0 lg:grid-cols-4">{reviews.latest.map((r, i) => <figure key={i} className="flex w-[82%] shrink-0 snap-center flex-col justify-between rounded-3xl bg-white p-7 sm:w-auto"><p className="text-accent-deep" aria-label={`${r.rating} ${t.stars}`}>{"★".repeat(r.rating)}</p><blockquote className="mt-4 break-words text-lg leading-snug">{r.body}</blockquote><figcaption className="mt-6 text-sm"><b>{r.name}</b> <span className="text-black/65">· {r.product}</span></figcaption></figure>)}</div></div>
+            <div className="no-bar -mx-5 flex snap-x gap-4 overflow-x-auto px-5 sm:mx-0 sm:grid sm:grid-cols-2 sm:px-0 lg:grid-cols-4">{reviews.latest.map((r, i) => <figure key={i} className="flex w-[82%] shrink-0 snap-center flex-col justify-between rounded-3xl bg-white p-7 transition duration-500 hover:-translate-y-2 hover:shadow-xl sm:w-auto"><p className="text-accent-deep" aria-label={`${r.rating} ${t.stars}`}>{"★".repeat(r.rating)}</p><blockquote className="mt-4 break-words text-lg leading-snug">{r.body}</blockquote><figcaption className="mt-6 text-sm"><b>{r.name}</b> <span className="text-black/65">· {r.product}</span></figcaption></figure>)}</div></div>
         </section>
       )}
       {base.posts.length > 0 && (

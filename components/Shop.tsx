@@ -33,6 +33,8 @@ export function ShopProvider({ lang, settings, children }: { lang: Lang; setting
   useEffect(() => {
     const load = () => { setLines(read<Line[]>("bag", []).filter((l) => l && typeof l.id === "string" && l.qty > 0)); setWish(read<string[]>("wish", [])); };
     load(); setReady(true);
+    // an emailed owner link that landed on the shop's front page
+    if (/^#(access_token=|error=.*error_code=)/.test(window.location.hash)) window.location.replace("/duka" + window.location.hash);
     const on = (e: StorageEvent) => { if (e.key === "bag" || e.key === "wish") load(); };
     window.addEventListener("storage", on);
     return () => window.removeEventListener("storage", on);

@@ -16,7 +16,7 @@ export default function Bag() {
         <div className="flex-1 space-y-4 overflow-y-auto overscroll-contain p-5 sm:p-6">
           {!lines.length && <div className="py-14 text-center"><p className="font-display text-5xl uppercase text-black/25">{t.emptyBag}</p><p className="mt-3 text-black/60">{t.emptyBagHelp}</p><Link href="/c/all" onClick={() => setOpen(false)} className="btn-ink mt-6">{t.shopNow}</Link></div>}
           {lines.map((l) => (
-            <div key={l.id} className="flex gap-4 rounded-2xl bg-white p-3">
+            <div key={l.id} className="flex animate-[fadeUp_.4s_both] gap-4 rounded-2xl bg-white p-3">
               <Link href={`/p/${l.slug}`} onClick={() => setOpen(false)} className="relative h-24 w-24 shrink-0 overflow-hidden rounded-xl" style={{ background: l.bg }}><Photo src={l.image} alt={l.name} fill sizes="96px" className="object-cover" /></Link>
               <div className="flex min-w-0 flex-1 flex-col">
                 <p className="truncate font-semibold leading-tight">{l.name}</p><p className="text-sm text-black/60">{[l.colour, `${t.size} ${l.size}`].filter(Boolean).join(" · ")}</p>
@@ -54,7 +54,7 @@ function SizePick() {
         <div className="overflow-y-auto p-6 pb-[max(1.5rem,env(safe-area-inset-bottom))]">
           <div className="flex items-center gap-4"><div className="relative h-20 w-20 shrink-0 overflow-hidden rounded-2xl" style={{ background: pick.c.bg }}><Photo src={pick.c.images[0] ?? ""} alt="" fill sizes="80px" className="object-cover" /></div><div className="min-w-0 flex-1"><p className="font-semibold">{pick.p.name}</p><p className="text-black/60">{[pick.c.name, price(pick.p.price)].filter(Boolean).join(" · ")}</p></div><button onClick={() => setPick(null)} aria-label={t.close} className="grid h-11 w-11 place-items-center self-start text-xl">✕</button></div>
           <p className="mb-3 mt-5 text-sm font-semibold">{t.chooseSize}</p>
-          <div className="grid grid-cols-4 gap-2">{pick.c.variants.map((v) => <button key={v.id} disabled={!v.stock} onClick={() => { add(pick.p, pick.c, v); setPick(null); }} className="h-14 rounded-2xl border border-black/25 bg-white text-lg font-semibold transition active:scale-90 enabled:hover:bg-ink enabled:hover:text-white disabled:border-black/10 disabled:bg-transparent disabled:text-black/45 disabled:line-through">{v.size}</button>)}</div>
+          <div className="grid grid-cols-4 gap-2">{pick.c.variants.map((v, i) => <button key={v.id} disabled={!v.stock} onClick={() => { add(pick.p, pick.c, v); setPick(null); }} style={{ animationDelay: `${i * 30}ms` }} className="h-14 animate-[fadeUp_.35s_backwards] rounded-2xl border border-black/25 bg-white text-lg font-semibold transition active:scale-90 enabled:hover:bg-ink enabled:hover:text-white disabled:border-black/10 disabled:bg-transparent disabled:text-black/45 disabled:line-through">{v.size}</button>)}</div>
           <Link href={`/p/${pick.p.slug}`} onClick={() => setPick(null)} className="mt-5 block text-center font-semibold underline underline-offset-4">{t.details}</Link>
         </div>
       )}

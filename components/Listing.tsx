@@ -47,7 +47,7 @@ export default function Listing({ products, categories, fixedType }: { products:
         <p aria-live="polite" className="ml-auto hidden text-sm text-black/65 sm:block">{t.items(list.length)}</p>
         <select aria-label={t.sort} value={f.sort} onChange={(e) => set({ sort: e.target.value })} className="ml-auto min-h-11 max-w-[52vw] rounded-full border border-black/25 bg-white px-4 text-sm font-semibold sm:ml-0"><option value="">{t.featured}</option><option value="low">{t.low}</option><option value="high">{t.high}</option></select>
       </div>
-      {list.length ? <div className="grid grid-cols-2 gap-x-3 gap-y-8 sm:gap-x-5 sm:gap-y-12 lg:grid-cols-4">{list.slice(0, shown).map((p, i) => <ProductCard key={p.id} p={p} i={i} showCat={(() => { const c = categories.find((x) => x.slug === p.category); return c ? (lang === "sw" && c.name_sw) || c.name : undefined; })()} />)}</div>
+      {list.length ? <div key={key} className="grid grid-cols-2 gap-x-3 gap-y-8 sm:gap-x-5 sm:gap-y-12 lg:grid-cols-4">{list.slice(0, shown).map((p, i) => <ProductCard key={p.id} p={p} i={i} showCat={(() => { const c = categories.find((x) => x.slug === p.category); return c ? (lang === "sw" && c.name_sw) || c.name : undefined; })()} />)}</div>
         : <div className="py-24 text-center"><p className="font-display text-5xl uppercase text-black/35">{t.noneFound}</p><p className="mt-3 text-black/65">{t.noneHelp}</p></div>}
       {list.length > shown && <div className="mt-12 text-center"><button onClick={() => setShown(shown + STEP)} className="btn-line">{t.showMore} ({list.length - shown})</button></div>}
       <Sheet open={open} onClose={() => setOpen(false)} label={t.filter}>

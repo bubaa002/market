@@ -29,6 +29,7 @@ In Vercel: Storage > Create Storage > **Supabase**, region Frankfurt, connect it
 
 Then in Supabase:
 - Authentication > Sign In / Providers: turn **off** "Allow new users to sign up".
+- Authentication > URL Configuration: Site URL = the shop's final address (not localhost), and add `https://THE-ADDRESS/duka` under Redirect URLs. **Without this, emailed links open localhost and fail on phones.**
 - Authentication > Users > Add user: the owner's email and a first password, with "Auto confirm user" on. The owner types the password.
 - Advisors > Security: nothing red.
 
@@ -69,6 +70,6 @@ Everything must be ✓. Then, on a real phone: order a shoe, send the WhatsApp m
 
 ## Later
 - **Upgrade to Pro:** set `STORE_PLAN=pro` in Vercel and redeploy.
-- **Forgotten password:** `npm run setup:store -- --owner EMAIL --reset-password`
+- **Forgotten password:** the owner taps "Forgot password?" at /duka. Supabase's built-in email only reaches people in its own team and only a few an hour; if it doesn't arrive: `npm run setup:store -- --owner EMAIL --reset-password`
 - **Supabase says paused (free plan):** open the project in Supabase and press Restore.
 - **Get new features:** `git remote add product https://github.com/bubaa002/market.git`, `git fetch product`, `git merge product/main`, test, push.

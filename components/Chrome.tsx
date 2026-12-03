@@ -52,18 +52,18 @@ export function Nav({ menu }: { menu: Menu }) {
   const top = settings.announcements.length && home ? "top-9" : "top-0";
   return (
     <header onMouseLeave={() => setMega(null)} onKeyDown={(e) => e.key === "Escape" && setMega(null)}
-      className={`on-dark inset-x-0 z-50 text-white transition-colors duration-500 ${home ? `fixed ${solid ? "!top-0" : top}` : "sticky top-0"} ${solid || !home || mega ? "bg-ink" : "bg-ink/85 backdrop-blur-xl"}`}>
+      className={`on-dark inset-x-0 z-50 text-white transition-[background-color,top] duration-500 ${home ? `fixed ${solid ? "!top-0" : top}` : "sticky top-0"} ${solid || !home || mega ? "bg-ink" : "bg-ink/85 backdrop-blur-xl"}`}>
       <div className="wrap flex h-16 items-center justify-between gap-4">
         <div className="flex items-center gap-3">
           <button onClick={() => setShow(true)} aria-label={t.menu} className="grid h-11 w-11 place-items-center lg:hidden"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M3 7h18M3 12h18M3 17h12" /></svg></button>
           <Link href="/" className="relative block font-display text-3xl uppercase tracking-wide">{settings.logo_url ? <span className="relative block h-10 w-28"><Photo src={settings.logo_url} alt={settings.name} fill sizes="112px" className="object-contain object-left" /></span> : settings.name}</Link>
         </div>
         <nav aria-label={t.menu} className="hidden items-center gap-7 text-sm font-semibold lg:flex">
-          <Link href="/c/new" className="py-5 hover:text-accent" onMouseEnter={() => setMega(null)}>{t.new}</Link>
-          {groups.map((a) => <Link key={a} href={`/c/${a}`} onMouseEnter={() => setMega(a)} onFocus={() => setMega(a)} className={`py-5 hover:text-accent ${mega === a ? "text-accent" : ""}`}>{t[a]}</Link>)}
-          {menu.sale && <Link href="/c/sale" className="py-5 hover:text-accent" onMouseEnter={() => setMega(null)}>{t.sale}</Link>}
-          {menu.drops && <Link href="/drops" className="py-5 hover:text-accent">{t.drops}</Link>}
-          <Link href="/stores" className="py-5 hover:text-accent" onMouseEnter={() => setMega(null)}>{t.stores}</Link>
+          <Link href="/c/new" className="nav-link py-5 hover:text-accent" onMouseEnter={() => setMega(null)}>{t.new}</Link>
+          {groups.map((a) => <Link key={a} href={`/c/${a}`} onMouseEnter={() => setMega(a)} onFocus={() => setMega(a)} className={`nav-link py-5 hover:text-accent ${mega === a ? "nav-on text-accent" : ""}`}>{t[a]}</Link>)}
+          {menu.sale && <Link href="/c/sale" className="nav-link py-5 hover:text-accent" onMouseEnter={() => setMega(null)}>{t.sale}</Link>}
+          {menu.drops && <Link href="/drops" className="nav-link py-5 hover:text-accent">{t.drops}</Link>}
+          <Link href="/stores" className="nav-link py-5 hover:text-accent" onMouseEnter={() => setMega(null)}>{t.stores}</Link>
         </nav>
         <div className="flex items-center gap-1 sm:gap-3">
           <LangSwitch className="hidden xl:flex" />
@@ -73,7 +73,7 @@ export function Nav({ menu }: { menu: Menu }) {
         </div>
       </div>
       {mega && groups.includes(mega as (typeof groups)[number]) && (
-        <div className="absolute inset-x-0 top-16 hidden border-t border-white/10 bg-ink lg:block">
+        <div className="absolute inset-x-0 top-16 hidden animate-[fadeIn_.25s] border-t border-white/10 bg-ink lg:block">
           <div className="wrap flex flex-wrap gap-x-12 gap-y-4 py-8">
             <Link href={`/c/${mega}`} className="font-display text-3xl uppercase text-accent">{t.seeAll}</Link>
             {menu[mega as "women"].map((c) => <Link key={c.id} href={`/c/${mega}?type=${c.slug}`} className="font-display text-3xl uppercase text-white/70 hover:text-white">{name(c)}</Link>)}
