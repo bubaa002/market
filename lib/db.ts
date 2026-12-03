@@ -10,6 +10,7 @@ export class StoreError extends Error {
 }
 const KNOWN = /\b(gone|stock|empty_bag|bad_qty|bad_phone|bad_zone|need_[a-z]+|promo_[a-z]+|too_many|try_again|bad_contact|not_bought|not_allowed|not_found|limit_[a-z]+|pro_only|bad_action)\b(?::(.+))?/;
 function fail(message: string): never {
+  if (/permission denied|JWT|not authenticated/i.test(message)) throw new StoreError("not_allowed");
   const m = message.match(KNOWN);
   if (m) throw new StoreError(m[1], m[2]);
   throw new Error(message);
