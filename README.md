@@ -1,6 +1,6 @@
 # STRYDE shoe shop
 
-An online shoe shop with its own owner area (`/duka`, Swahili and English). Next.js on Vercel, database, login and photos on Supabase. Orders are finished on WhatsApp.
+An online shop for **one shoe business**, with its own owner area (`/duka`, Swahili and English). Every client gets their own copy, database and accounts; nothing is shared between shops. One business can list several locations (Duka Pro). Next.js on Vercel, database, login and photos on Supabase. Orders are finished on WhatsApp.
 
 ```
 npm install
