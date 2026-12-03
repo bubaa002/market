@@ -8,7 +8,7 @@ const csp = [
   "font-src 'self'",
   `connect-src 'self' https://tiles.openfreemap.org${dev ? " ws:" : ""}`,
   "worker-src 'self' blob:",
-  "frame-ancestors 'none'", "base-uri 'self'", "form-action 'self'", "object-src 'none'",
+  "frame-ancestors 'self'", "base-uri 'self'", "form-action 'self'", "object-src 'none'",
 ].join("; ");
 
 /** @type {import('next').NextConfig} */

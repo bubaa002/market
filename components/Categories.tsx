@@ -1,4 +1,5 @@
 "use client";
+import { W } from "./W";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import Photo from "./Photo";
@@ -27,18 +28,18 @@ export default function Categories({ list }: { list: CatTile[] }) {
   return (
     <section className="on-dark relative bg-ink py-20 text-white sm:py-28" onMouseMove={(e) => { if (pre.current) pre.current.style.transform = `translate(${e.clientX + 24}px, ${e.clientY - 128}px)`; }}>
       <div className="wrap">
-        <h2 className="mb-8 text-sm font-semibold uppercase tracking-[.2em] text-white/65">{t.byCategory}</h2>
+        <h2 className="mb-8 text-sm font-semibold uppercase tracking-[.2em] text-white/65"><W k="byCategory" /></h2>
         <div aria-hidden className="sticky top-20 z-10 mb-6 lg:hidden">
           <div className="relative aspect-[16/10] overflow-hidden rounded-3xl shadow-2xl shadow-black/50" style={{ background: now.bg }}>
             {list.map((c, i) => <Photo key={c.slug} src={c.img} alt="" fill sizes="100vw" className={`object-cover transition-all duration-700 ease-soft ${spy === i ? "scale-100 opacity-100" : i < spy ? "-translate-y-6 scale-110 opacity-0" : "translate-y-6 scale-110 opacity-0"}`} />)}
             <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent" />
-            <div className="absolute inset-x-4 bottom-4 flex items-end justify-between gap-4"><div key={now.slug} className="min-w-0 animate-[fadeUp_.45s_cubic-bezier(.16,1,.3,1)]"><p className="font-display text-4xl uppercase leading-none">{now.name}</p><p className="mt-1 text-xs text-white/85">{now.count} {t.styles(now.count)} · {t.tapToShop}</p></div><div className="flex shrink-0 gap-1">{list.length < 9 && list.map((c, i) => <span key={c.slug} className={`h-1.5 rounded-full transition-all duration-500 ${spy === i ? "w-5 bg-accent" : "w-1.5 bg-white/40"}`} />)}</div></div>
+            <div className="absolute inset-x-4 bottom-4 flex items-end justify-between gap-4"><div key={now.slug} className="min-w-0 animate-[fadeUp_.45s_cubic-bezier(.16,1,.3,1)]"><p className="font-display text-4xl uppercase leading-none">{now.name}</p><p className="mt-1 text-xs text-white/85">{now.count} {t.styles(now.count)} · <W k="tapToShop" /></p></div><div className="flex shrink-0 gap-1">{list.length < 9 && list.map((c, i) => <span key={c.slug} className={`h-1.5 rounded-full transition-all duration-500 ${spy === i ? "w-5 bg-accent" : "w-1.5 bg-white/40"}`} />)}</div></div>
           </div>
         </div>
         <div className="border-t border-white/10">
           {list.map((c, i) => (
             <Link key={c.slug} href={`/c/${c.slug}`} ref={(el) => { rows.current[i] = el; }} onMouseEnter={() => setHover(i)} onMouseLeave={() => setHover(null)} className="flex items-center justify-between gap-4 border-b border-white/10 py-5 active:opacity-70 lg:items-baseline">
-              <span className={`min-w-0 break-words font-display text-[13vw] uppercase leading-none transition duration-500 lg:text-[clamp(4rem,8vw,9rem)] ${active === null || active === i ? "text-white" : "text-white/35"} ${active === i ? "translate-x-2 !text-accent lg:translate-x-4" : ""}`}>{c.name}</span>
+              <span className={`min-w-0 break-words font-display text-[13vw] uppercase leading-none transition duration-500 lg:text-[clamp(4rem,8vw,9rem)] ${active === null || active === i ? "text-white" : "text-white/35"} ${active === i ? "translate-x-2 !text-accent lg:translate-x-4" : ""}`}><span data-go="shop/types">{c.name}</span></span>
               <span className={`shrink-0 text-sm transition ${active === i ? "text-white" : "text-white/65"}`}>{c.count} <span className="hidden sm:inline">{t.styles(c.count)}</span> ↗</span>
             </Link>
           ))}

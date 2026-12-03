@@ -1,3 +1,4 @@
+import type { Lang, Texts } from "./types";
 // Every word the shop shows, in both languages. Same keys on both sides (TypeScript checks this).
 const en = {
   new: "New", women: "Women", men: "Men", kids: "Kids", sale: "Sale", stores: "Find us", story: "Our story", journal: "Journal", search: "Search", bag: "Bag", menu: "Menu", close: "Close", wishlist: "Saved", track: "Track order", all: "All shoes", drops: "Coming soon",
@@ -39,3 +40,33 @@ const sw: Words = {
   },
 };
 export const words = { en, sw };
+
+/** The words for one language, with the owner's own wording on top. */
+export function wordsFor(lang: Lang, texts?: Texts | null): Words {
+  const base = words[lang];
+  if (!texts || !Object.keys(texts).length) return base;
+  const out = { ...base } as Record<string, unknown>;
+  for (const [k, v] of Object.entries(texts)) {
+    const was = Object.hasOwn(base, k) ? out[k] : undefined, mine = v?.[lang];
+    if (typeof mine !== "string" || !mine.trim()) continue;
+    if (typeof was === "string") out[k] = mine;
+    // sentences with a number or price in them: the owner's text holds its place as {}
+    else if (typeof was === "function" && mine.includes("{}")) out[k] = (x: unknown) => mine.split("{}").join(String(x));
+  }
+  return out as Words;
+}
+
+/** Everything the owner may reword, grouped by where it shows. The rest (error messages, days, order steps) stays fixed. */
+export const WORD_GROUPS: { id: string; sw: string; en: string; path: string; keys: string[] }[] = [
+  { id: "front", sw: "Ukurasa wa mbele", en: "Front page", path: "/", keys: ["newDrops", "seeAll", "byCategory", "tapToShop", "swipe", "nextDrop", "days", "hours", "mins", "secs", "storesTitle", "joinTitle", "joinDeal", "join", "joined", "joinedNoCode"] },
+  { id: "menu", sw: "Menyu na mwisho wa ukurasa", en: "Menu & bottom of page", path: "/", keys: ["new", "women", "men", "kids", "sale", "drops", "stores", "story", "journal", "track", "wishlist", "bag", "help", "visit", "follow", "askWa", "directions"] },
+  { id: "shoe", sw: "Kurasa za viatu", en: "Shoe pages", path: "/c/all", keys: ["all", "newBadge", "soldOut", "soon", "quickAdd", "selectSize", "chooseSize", "addToBag", "added", "sizeGuide", "lastFew", "tellMe", "tellMeHelp", "notify", "notified", "phoneOrEmail", "details", "description", "upper", "sole", "lining", "care", "related", "share", "promiseDelivery", "promiseDeliveryPlain", "promiseReturn", "featured", "low", "high", "filter", "inStockOnly", "noneFound", "noneHelp", "showMore", "searchPh"] },
+  { id: "order", sw: "Mfuko na oda", en: "Bag & order", path: "/checkout", keys: ["viewBag", "emptyBag", "emptyBagHelp", "shopNow", "toFree", "subtotal", "delivery", "atCheckout", "free", "total", "discount", "checkout", "orderTitle", "yourName", "namePh", "phone", "howGet", "deliver", "pickup", "area", "address", "addressPh", "pinTitle", "pinHelp", "note", "promo", "apply", "whichShop", "place", "noPay", "privacyNote", "doneTitle", "doneHelp", "sendWa", "orderNo", "doneSaved", "doneNoWa", "keepShopping", "trackThis"] },
+  { id: "after", sw: "Duka lilipo, kufuatilia na maoni", en: "Find us, tracking & reviews", path: "/stores", keys: ["nearest", "openNow", "closedNow", "call", "whatsapp", "noStores", "trackTitle", "trackHelp", "find", "notFound", "rateIt", "yourReview", "reviewPh", "sendReview", "reviewThanks", "wishEmpty", "wishHelp", "dropsEmpty", "dropsHelp", "notFoundTitle", "goHome"] },
+];
+export const WORD_KEYS = new Set(WORD_GROUPS.flatMap((g) => g.keys));
+/** Shown in the editor. Number sentences are written with {} where the number goes. */
+export function originalWord(lang: Lang, key: string): string {
+  const v = (words[lang] as unknown as Record<string, unknown>)[key];
+  return typeof v === "function" ? (v as (x: string) => string)("{}") : String(v ?? "");
+}

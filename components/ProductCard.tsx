@@ -1,4 +1,5 @@
 "use client";
+import { W } from "./W";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { comingSoon, cover, inStock, off, soldOut } from "@/lib/format";
@@ -36,7 +37,7 @@ export default function ProductCard({ p, i = 0, showCat }: { p: Card; i?: number
             <button onClick={() => { setPick({ p, c }); buzz(15); }} aria-label={`${t.addToBag}: ${p.name}`} className="absolute bottom-3 right-3 grid h-11 w-11 place-items-center rounded-full bg-ink text-2xl text-white shadow-lg transition active:scale-90 [@media(hover:hover)]:hidden">+</button>
             <div className="absolute inset-x-3 bottom-3 hidden translate-y-4 rounded-2xl bg-white/95 p-2 opacity-0 backdrop-blur transition duration-500 focus-within:translate-y-0 focus-within:opacity-100 group-hover:translate-y-0 group-hover:opacity-100 [@media(hover:hover)]:block">
               {sizes ? <div className="flex flex-wrap gap-1">{c.variants.map((v) => <button key={v.id} disabled={!v.stock} onClick={() => { add(p, c, v); setSizes(false); }} className="h-9 min-w-10 flex-1 rounded-lg border border-black/20 text-sm font-semibold transition enabled:hover:bg-ink enabled:hover:text-white disabled:text-black/40 disabled:line-through">{v.size}</button>)}</div>
-                : <button onClick={() => setSizes(true)} className="w-full rounded-xl bg-ink py-3 text-sm font-semibold text-white">{t.quickAdd}</button>}
+                : <button onClick={() => setSizes(true)} className="w-full rounded-xl bg-ink py-3 text-sm font-semibold text-white"><W k="quickAdd" /></button>}
             </div>
           </>
         )}

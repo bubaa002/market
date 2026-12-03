@@ -5,6 +5,8 @@ Fungua **anwani-yako/duka** kwenye simu. / Open **your-address/duka** on your ph
 | Unataka / You want to | Fanya hivi / Do this |
 |---|---|
 | **Kuongeza kiatu** / Add a shoe | **+ Ongeza kiatu** → piga picha → jina na bei → gusa saizi na idadi → **Weka dukani**. / **+ Add a shoe** → take a photo → name and price → tap sizes and amounts → **Publish**. |
+| **Kubadilisha jina, maneno, rangi** / Change the name, words, colours | Nyumbani → **Pamba duka lako** → gusa neno lolote → andika → **Hifadhi**. / Home → **Design your shop** → tap any word → type → **Save**. |
+| Msaidizi mpya (Pro) / New helper (Pro) | Duka → Wasaidizi → barua pepe → **Tengeneza kiungo** → tuma WhatsApp. / Shop → Helpers → email → **Make invite link** → send on WhatsApp. |
 | Rangi nyingine / Another colour | Kwenye picha: **+ Rangi nyingine**. / In photos: **+ Another colour**. |
 | Kubadilisha bei au idadi / Change price or amount | Viatu → **Badilisha**. / Shoes → **Change**. |
 | Punguzo / Sale | Badilisha → jaza **Bei ya zamani**. / Change → fill **Old price**. |

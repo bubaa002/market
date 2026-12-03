@@ -162,6 +162,11 @@ describe("owner", () => {
   it("cannot change the plan or an order's total", async () => {
     await expect(asRole("authenticated", DEMO_OWNER, "update settings set plan='pro'")).rejects.toThrow(/permission denied/);
     await expect(asRole("authenticated", DEMO_OWNER, "update orders set total=1")).rejects.toThrow(/permission denied/);
+    await owner("duka_save_settings", { p: { texts: { bag: { en: "Basket" }, sale: { en: "Offers" } }, strip: ["One", " ", "Two"], hidden: ["strip"], hero_word: " Karibu " } });
+    await owner("duka_save_settings", { p: { texts: { bag: null, new: { sw: "Mpya kabisa" } } } });
+    expect((await anon("shop_base")).settings).toMatchObject({ texts: { sale: { en: "Offers" }, new: { sw: "Mpya kabisa" } }, strip: ["One", "Two"], hidden: ["strip"], hero_word: "Karibu" });
+    expect((await anon("shop_base")).settings.texts.bag).toBeUndefined();
+    for (const p of [{ texts: "x" }, { texts: { a: "x".repeat(41000) } }, { hidden: ["checkout"] }, { name: "x".repeat(25) }]) await expect(owner("duka_save_settings", { p })).rejects.toThrow();
     await owner("duka_save_settings", { p: { name: "Viatu", plan: "duka", whatsapp: "0712 345 678" } });
     const s = (await anon("shop_base")).settings;
     expect(s).toMatchObject({ name: "Viatu", plan: "pro", whatsapp: "255712345678" });

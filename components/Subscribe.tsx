@@ -1,4 +1,5 @@
 "use client";
+import { W } from "./W";
 import { useState } from "react";
 import { subscribe } from "@/lib/actions";
 import { buzz, useShop } from "./Shop";
@@ -7,7 +8,7 @@ export default function Subscribe({ kind, variant, dark, button }: { kind: "news
   const { t } = useShop();
   const [v, setV] = useState("");
   const [state, setState] = useState<{ done?: boolean; code?: string | null; error?: string; busy?: boolean }>({});
-  if (state.done) return <p role="status" className="animate-[fadeUp_.5s_both] text-lg font-semibold">{kind !== "news" ? t.notified : state.code ? <>{t.joined} <span className="rounded-lg bg-accent px-3 py-1 text-accent-ink">{state.code}</span></> : t.joinedNoCode}</p>;
+  if (state.done) return <p role="status" className="animate-[fadeUp_.5s_both] text-lg font-semibold">{kind !== "news" ? t.notified : state.code ? <><W k="joined" /> <span className="rounded-lg bg-accent px-3 py-1 text-accent-ink">{state.code}</span></> : t.joinedNoCode}</p>;
   return (
     <form onSubmit={async (e) => {
       e.preventDefault(); if (state.busy) return; setState({ busy: true });

@@ -45,13 +45,13 @@ export async function signOut() {
   if (demoMode) (await cookies()).delete("duka_demo");
   else await (await userClient()).auth.signOut();
 }
-/** From an emailed invite or reset link: sets the password and signs the person in. */
-export async function acceptLink(access: string, refresh: string, password: string): Promise<R<null>> {
+/** From an invite or reset link (emailed, or sent on WhatsApp): sets the password and signs the person in. */
+export async function acceptLink(link: { access: string; refresh: string } | { code: string; type: "invite" | "recovery" }, password: string): Promise<R<null>> {
   return run(async () => {
     if (demoMode) throw new StoreError("demo");
     if (String(password).length < 8) throw new StoreError("short");
     const sb = await userClient();
-    const { error } = await sb.auth.setSession({ access_token: String(access), refresh_token: String(refresh) });
+    const { error } = "code" in link ? await sb.auth.verifyOtp({ token_hash: String(link.code), type: link.type === "recovery" ? "recovery" : "invite" }) : await sb.auth.setSession({ access_token: String(link.access), refresh_token: String(link.refresh) });
     if (error) throw new StoreError("expired");
     const { error: bad } = await sb.auth.updateUser({ password: String(password) });
     const same = !!bad && /different|same/i.test(bad.message); // already their password: just let them in
@@ -108,18 +108,26 @@ export async function deleteRow(kind: string, id: string) {
   });
 }
 
-export async function addHelper(email: string, password: string): Promise<R<null>> {
+/**
+ * A link for a new helper (or a fresh one for a helper who lost theirs) to send on WhatsApp.
+ * The code sits after the #, and is only used up when they press Save, so a chat app's link preview can't spend it.
+ */
+export async function inviteHelper(to: string): Promise<R<string>> {
   return run(async () => {
     const me = await asStaff<Staff | null>("duka_me");
     if (me?.role !== "owner") throw new StoreError("not_allowed");
     if (demoMode) throw new StoreError("demo");
-    if (String(password).length < 8) throw new StoreError("short");
-    const admin = adminClient();
-    const { data, error } = await admin.auth.admin.createUser({ email: String(email).trim(), password: String(password), email_confirm: true });
-    if (error) throw new StoreError(/already|exists|registered/i.test(error.message) ? "exists" : "bad_email");
-    const { error: e2 } = await admin.from("staff").insert({ user_id: data.user.id, email: String(email).trim(), role: "helper" });
-    if (e2) { await admin.auth.admin.deleteUser(data.user.id); throw new StoreError(/limit_logins/.test(e2.message) ? "limit_logins" : "failed"); }
-    return null;
+    const email = String(to).trim().toLowerCase(), admin = adminClient();
+    if (!/^\S+@\S+\.\S+$/.test(email)) throw new StoreError("bad_email");
+    const { data: known } = await admin.from("staff").select("user_id, role").eq("email", email).maybeSingle();
+    if (known && known.role !== "helper") throw new StoreError("exists");
+    const { data, error } = await admin.auth.admin.generateLink({ type: known ? "recovery" : "invite", email });
+    if (error || !data.user) throw new StoreError(/already|exists|registered/i.test(error?.message ?? "") ? "exists" : "bad_email");
+    if (!known) {
+      const { error: e2 } = await admin.from("staff").insert({ user_id: data.user.id, email, role: "helper" });
+      if (e2) { await admin.auth.admin.deleteUser(data.user.id); throw new StoreError(/limit_logins/.test(e2.message) ? "limit_logins" : "failed"); }
+    }
+    return `${siteUrl()}/duka#${known ? "reset" : "invite"}=${data.properties.hashed_token}`;
   }, false);
 }
 

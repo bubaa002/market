@@ -1,11 +1,11 @@
+import { W } from "@/components/W";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import ProductCard from "@/components/ProductCard";
 import ProductView from "@/components/ProductView";
 import { comingSoon, cover, soldOut } from "@/lib/format";
 import { siteUrl } from "@/lib/mode";
-import { getBase, getLang, getProduct, getProducts } from "@/lib/shop";
-import { words } from "@/lib/words";
+import { getBase, getLang, getProduct, getProducts, getWords } from "@/lib/shop";
 
 type P = { params: Promise<{ slug: string }>; searchParams: Promise<{ c?: string }> };
 export async function generateMetadata({ params }: P): Promise<Metadata> {
@@ -17,7 +17,7 @@ export async function generateMetadata({ params }: P): Promise<Metadata> {
 export default async function Page({ params, searchParams }: P) {
   const [p, base, all, lang, sp] = await Promise.all([getProduct((await params).slug), getBase(), getProducts(), getLang(), searchParams]);
   if (!p || !p.colours.length) notFound();
-  const t = words[lang], cat = base.categories.find((c) => c.slug === p.category);
+  const t = (await getWords()), cat = base.categories.find((c) => c.slug === p.category);
   const crumb = [{ href: "/c/all", label: t.all }, ...(cat ? [{ href: `/c/${cat.slug}`, label: (lang === "sw" && cat.name_sw) || cat.name }] : [])];
   const related = all.filter((x) => x.id !== p.id && !comingSoon(x)).sort((a, b) => Number(b.category === p.category) - Number(a.category === p.category)).slice(0, 4);
   const abs = (u: string) => (u.startsWith("/") ? siteUrl() + u : u);
@@ -30,7 +30,7 @@ export default async function Page({ params, searchParams }: P) {
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ld).replace(/</g, "\\u003c") }} />
       <ProductView p={p} start={Number(sp.c) || 0} crumb={crumb} />
-      {related.length > 0 && <section className="wrap pb-28 pt-10"><h2 className="mb-8 font-display text-4xl uppercase sm:text-6xl">{t.related}</h2><div className="grid grid-cols-2 gap-x-3 gap-y-8 sm:gap-x-5 lg:grid-cols-4">{related.map((x, i) => <ProductCard key={x.id} p={x} i={i} />)}</div></section>}
+      {related.length > 0 && <section className="wrap pb-28 pt-10"><h2 className="mb-8 font-display text-4xl uppercase sm:text-6xl"><W k="related" /></h2><div className="grid grid-cols-2 gap-x-3 gap-y-8 sm:gap-x-5 lg:grid-cols-4">{related.map((x, i) => <ProductCard key={x.id} p={x} i={i} />)}</div></section>}
     </>
   );
 }

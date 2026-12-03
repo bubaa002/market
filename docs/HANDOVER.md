@@ -30,7 +30,7 @@ In Vercel: Storage > Create Storage > **Supabase**, region Frankfurt, connect it
 Then in Supabase:
 - Authentication > Sign In / Providers: turn **off** "Allow new users to sign up".
 - Authentication > URL Configuration: Site URL = the shop's final address (not localhost), and add `https://THE-ADDRESS/duka` under Redirect URLs. **Without this, emailed links open localhost and fail on phones.**
-- Authentication > Users > Add user: the owner's email and a first password, with "Auto confirm user" on. The owner types the password.
+- The owner's login: on your computer run `npm run setup:store -- --owner their@email.com` (keys in `.env.local`). It prints a link. Send it to the owner on WhatsApp; they open it and choose their own password. No email is needed. Lost or expired? Run it again with `--link`.
 - Advisors > Security: nothing red.
 
 ## 4. Settings in Vercel

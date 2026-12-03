@@ -3,7 +3,20 @@ import { readProducts, toCsv } from "../lib/csv";
 import { isDark, km, openNow, PALETTES, waLink } from "../lib/format";
 import { orderText } from "../lib/order-text";
 import type { Order, Settings } from "../lib/types";
-import { words } from "../lib/words";
+import { originalWord, WORD_KEYS, words, wordsFor } from "../lib/words";
+
+describe("the owner's words", () => {
+  it("replaces only what was written, per language", () => {
+    const w = wordsFor("en", { bag: { en: "Basket" }, sale: { sw: "Ofa" }, hack: { en: "x" }, constructor: { en: "x" }, err: { en: "x" } });
+    expect(w.bag).toBe("Basket"); expect(w.sale).toBe("Sale"); expect(w.err).toBe(words.en.err); expect("hack" in w).toBe(false);
+    expect(wordsFor("sw", { sale: { sw: "Ofa" } }).sale).toBe("Ofa");
+  });
+  it("keeps the number in number sentences", () => {
+    expect(wordsFor("en", { lastFew: { en: "Hurry, {} left" } }).lastFew(3)).toBe("Hurry, 3 left");
+    expect(wordsFor("en", { lastFew: { en: "Hurry" } }).lastFew(3)).toBe("Only 3 left");
+  });
+  it("lists only real words", () => { for (const k of WORD_KEYS) { expect(originalWord("en", k), k).not.toMatch(/^$|object/); expect(originalWord("sw", k), k).not.toMatch(/^$|object/); } });
+});
 
 describe("spreadsheet", () => {
   it("reads Swahili headings, ranges, commas in prices, and skips bad rows", () => {

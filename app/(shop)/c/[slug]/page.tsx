@@ -3,13 +3,12 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import Listing from "@/components/Listing";
 import { comingSoon, off } from "@/lib/format";
-import { getBase, getLang, getProducts } from "@/lib/shop";
-import { words } from "@/lib/words";
+import { getBase, getLang, getProducts, getWords } from "@/lib/shop";
 
 type P = { params: Promise<{ slug: string }> };
 async function load(slug: string) {
   const [base, all, lang] = await Promise.all([getBase(), getProducts(), getLang()]);
-  const t = words[lang], products = all.filter((p) => !comingSoon(p));
+  const t = (await getWords()), products = all.filter((p) => !comingSoon(p));
   if (slug === "all") return { title: t.all, list: products, base, cat: false };
   if (slug === "new") { const n = products.filter((p) => p.is_new); return { title: t.newDrops, list: n.length ? n : products.slice(0, 24), base, cat: false }; }
   if (slug === "sale") return { title: t.sale, list: products.filter((p) => off(p) > 0), base, cat: false };

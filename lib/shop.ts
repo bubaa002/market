@@ -5,6 +5,7 @@ import { cache } from "react";
 import { asVisitor } from "./db";
 import { demoMode } from "./mode";
 import type { Base, Card, Lang, Post, Product } from "./types";
+import { wordsFor } from "./words";
 
 export const TAG = "shop";
 /** Remembered for a minute, and refreshed the moment the owner saves something. */
@@ -22,3 +23,5 @@ export const getLang = cache(async (): Promise<Lang> => {
   if (c === "en" || c === "sw") return c;
   return /^sw\b/i.test((await headers()).get("accept-language") ?? "") ? "sw" : "en";
 });
+/** This shop's own words, in the visitor's language. */
+export const getWords = cache(async () => wordsFor(await getLang(), (await getBase()).settings.texts));

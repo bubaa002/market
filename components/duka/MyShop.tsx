@@ -1,9 +1,9 @@
 "use client";
 import { useState } from "react";
-import { addHelper, changePassword, deleteRow, getExport, getSales, saveRow, saveSettings, setReview, uploadPhoto } from "@/lib/duka-actions";
+import { changePassword, deleteRow, getExport, getSales, inviteHelper, saveRow, saveSettings, setReview, uploadPhoto } from "@/lib/duka-actions";
 import { toCsv } from "@/lib/csv";
-import { DAYS, money, PALETTES, waLink } from "@/lib/format";
-import type { Accent, Hours, Page, Post, Promo, Sales, StoreLoc, Zone } from "@/lib/types";
+import { DAYS, money, waLink } from "@/lib/format";
+import type { Hours, Page, Post, Promo, Sales, StoreLoc, Zone } from "@/lib/types";
 import { words } from "@/lib/words";
 import StreetMap, { locate, type Spot } from "../Map";
 import { fromLocal, localTime } from "./Editor";
@@ -33,7 +33,6 @@ function useSave() {
 export default function MyShop({ sub, go }: { sub?: string; go: (v: string) => void }) {
   const { l, owner, pro, d } = useDuka();
   const back = () => go("shop");
-  if (sub === "look") return <Look back={back} />;
   if (sub === "contact") return <Contact back={back} />;
   if (sub === "stores") return <StoresEdit back={back} />;
   if (sub === "delivery") return <Delivery back={back} />;
@@ -49,32 +48,12 @@ export default function MyShop({ sub, go }: { sub?: string; go: (v: string) => v
   if (sub === "account") return <Account back={back} />;
   const waiting = d.reviews.filter((r) => r.status === "pending").length;
   const items: [string, string, string, boolean][] = [
-    ["look", "🎨", l("Muonekano na tangazo", "Look & announcements"), owner], ["contact", "💬", l("WhatsApp na mitandao", "WhatsApp & social"), owner], ["stores", "📍", l("Duka liko wapi", "Shop location"), owner], ["delivery", "🛵", l("Usafiri na kubadilisha", "Delivery & exchanges"), owner], ["types", "🗂️", l("Aina za viatu", "Shoe types"), true], ["pages", "📄", l("Kurasa za msaada", "Help pages"), owner],
+    ["look", "🎨", l("Pamba duka: jina, maneno, rangi", "Design your shop: name, words, colours"), owner], ["contact", "💬", l("WhatsApp na mitandao", "WhatsApp & social"), owner], ["stores", "📍", l("Duka liko wapi", "Shop location"), owner], ["delivery", "🛵", l("Usafiri na kubadilisha", "Delivery & exchanges"), owner], ["types", "🗂️", l("Aina za viatu", "Shoe types"), true], ["pages", "📄", l("Kurasa za msaada", "Help pages"), owner],
     ["people", "🔔", l("Wanaosubiri taarifa", "People waiting to hear"), true],
     ["reviews", "⭐", l("Maoni ya wateja", "Customer reviews") + (waiting ? ` (${waiting})` : ""), pro], ["sales", "📈", l("Mauzo", "Sales"), pro && owner], ["promos", "🏷️", l("Kodi za punguzo", "Promo codes"), pro && owner], ["drop", "⏳", l("Toleo lijalo", "Next drop"), pro && owner], ["posts", "📰", l("Jarida", "Journal"), pro && owner], ["team", "👥", l("Wasaidizi", "Helpers"), pro && owner],
     ["account", "🔑", l("Nenosiri na nakala", "Password & backup"), true],
   ];
-  return <><h1 className="mb-5 text-4xl font-bold">{l("Duka langu", "My shop")}</h1><ul className="space-y-2">{items.filter((i) => i[3]).map(([k, e, t]) => <li key={k}><button onClick={() => go(`shop/${k}`)} className="flex min-h-16 w-full items-center gap-4 rounded-2xl bg-white px-5 text-left text-lg font-semibold shadow-sm"><span className="text-2xl" aria-hidden>{e}</span><span className="flex-1">{t}</span>›</button></li>)}</ul>{!pro && owner && <p className="mt-6 rounded-2xl bg-black/5 p-4 text-sm text-black/70">{l("Duka Pro inaongeza: viatu bila kikomo, maduka mengi, kodi za punguzo, maoni, mauzo, toleo, jarida na wasaidizi.", "Duka Pro adds: unlimited shoes, more locations, promo codes, reviews, sales report, drops, journal and helpers.")}</p>}</>;
-}
-
-function Look({ back }: Go) {
-  const { l, d } = useDuka(); const { busy, save } = useSave(); const s = d.settings;
-  const [f, setF] = useState({ name: s.name, tagline: s.tagline, city: s.city, accent: s.accent, logo_url: s.logo_url, hero_product_id: s.hero_product_id ?? "", announcements: [...s.announcements, "", "", ""].slice(0, 3) });
-  const logo = async (file?: File) => { if (!file) return; await save(async () => { const bmp = await createImageBitmap(file); const k = Math.min(1, 600 / bmp.width); const c = document.createElement("canvas"); c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k); c.getContext("2d")!.drawImage(bmp, 0, 0, c.width, c.height); const b = await new Promise<Blob>((r, x) => c.toBlob((y) => (y ? r(y) : x()), "image/png")); const form = new FormData(); form.set("photo", b, "logo.png"); const r = await uploadPhoto(form); if (r.ok) { setF((x) => ({ ...x, logo_url: r.data })); return saveSettings({ logo_url: r.data }); } return r; }); };
-  return (
-    <Frame title={l("Muonekano", "Look")} back={back}>
-      <Field label={l("Jina la duka", "Shop name")} max={14} value={f.name}><Text value={f.name} set={(name) => setF({ ...f, name })} max={14} /></Field>
-      <Field label={l("Kauli mbiu", "Slogan")} max={40} value={f.tagline}><Text value={f.tagline} set={(tagline) => setF({ ...f, tagline })} max={40} ph={l("mf. Tembea tofauti", "e.g. Walk different")} /></Field>
-      <Field label={l("Mji", "City")}><Text value={f.city} set={(city) => setF({ ...f, city })} max={40} /></Field>
-      <div><p className="text-lg font-bold">{l("Nembo", "Logo")}</p><p className="mb-2 text-black/65">{l("Yenye uwazi nyuma na rangi nyeupe inaonekana vizuri. Bila nembo, jina linaonyeshwa.", "White with a clear background looks best. Without one, your name is shown.")}</p><div className="flex items-center gap-3">{f.logo_url && <>
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={f.logo_url} alt="" className="h-16 rounded-xl bg-ink p-2" /><button onClick={() => { setF({ ...f, logo_url: "" }); save(() => saveSettings({ logo_url: "" })); }} className="min-h-11 font-semibold text-danger underline">{l("Ondoa", "Remove")}</button></>}<label className="flex min-h-12 cursor-pointer items-center rounded-2xl bg-white px-5 font-semibold shadow-sm">{l("Chagua nembo", "Choose logo")}<input type="file" accept="image/*" className="sr-only" onChange={(e) => logo(e.target.files?.[0])} /></label></div></div>
-      <fieldset><legend className="mb-2 text-lg font-bold">{l("Rangi ya duka", "Shop colour")}</legend><div className="flex gap-3">{(Object.keys(PALETTES) as Accent[]).map((a) => <button key={a} aria-label={a} aria-pressed={f.accent === a} onClick={() => setF({ ...f, accent: a })} className={`h-14 w-14 rounded-full ${f.accent === a ? "ring-4 ring-ink ring-offset-2 ring-offset-cream" : ""}`} style={{ background: PALETTES[a][0] }} />)}</div></fieldset>
-      <Field label={l("Kiatu cha ukurasa wa mbele", "Front page shoe")} help={l("Chenye picha nzuri na rangi nyingi.", "One with great photos and several colours.")}><select value={f.hero_product_id} onChange={(e) => setF({ ...f, hero_product_id: e.target.value })} className={input}><option value="">{l("Kipya zaidi (yenyewe)", "Newest (automatic)")}</option>{d.products.filter((p) => p.status === "live").map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}</select></Field>
-      <div className="space-y-3"><p className="text-lg font-bold">{l("Matangazo ya juu", "Top announcements")}</p>{f.announcements.map((a, i) => <Text key={i} value={a} set={(v) => setF({ ...f, announcements: f.announcements.map((x, n) => (n === i ? v : x)) })} max={60} ph={i === 0 ? l("mf. Usafiri bure Dar es Salaam", "e.g. Free delivery in Dar es Salaam") : ""} />)}</div>
-      <button disabled={busy || !f.name.trim()} onClick={() => save(() => saveSettings(f))} className={orange}>{l("Hifadhi", "Save")}</button>
-    </Frame>
-  );
+  return <><h1 className="mb-5 text-4xl font-bold">{l("Duka langu", "My shop")}</h1><ul className="space-y-2">{items.filter((i) => i[3]).map(([k, e, t]) => <li key={k}><button onClick={() => go(k === "look" ? "studio" : `shop/${k}`)} className="flex min-h-16 w-full items-center gap-4 rounded-2xl bg-white px-5 text-left text-lg font-semibold shadow-sm"><span className="text-2xl" aria-hidden>{e}</span><span className="flex-1">{t}</span>›</button></li>)}</ul>{!pro && owner && <p className="mt-6 rounded-2xl bg-black/5 p-4 text-sm text-black/70">{l("Duka Pro inaongeza: viatu bila kikomo, maduka mengi, kodi za punguzo, maoni, mauzo, toleo, jarida na wasaidizi.", "Duka Pro adds: unlimited shoes, more locations, promo codes, reviews, sales report, drops, journal and helpers.")}</p>}</>;
 }
 
 function Contact({ back }: Go) {
@@ -203,9 +182,15 @@ function People({ back }: Go) {
 }
 
 function Team({ back }: Go) {
-  const { l, d, me } = useDuka(); const { busy, save } = useSave();
-  const [email, setEmail] = useState(""), [pw, setPw] = useState(""), [del, setDel] = useState<string | null>(null);
-  return <Frame title={l("Wasaidizi", "Helpers")} back={back}><p className="text-black/70">{l("Msaidizi anaweza kuongeza viatu na kushughulikia oda. Hawezi kubadilisha mipangilio ya duka.", "A helper can add shoes and handle orders. They can't change shop settings.")}</p>{d.staff.map((s) => <div key={s.user_id} className={`${box} flex items-center gap-3`}><div className="min-w-0 flex-1"><p className="break-all font-bold">{s.email}</p><p className="text-black/65">{s.role === "owner" ? l("Mmiliki", "Owner") : l("Msaidizi", "Helper")}</p></div>{s.user_id !== me.user_id && <button onClick={() => setDel(s.user_id)} aria-label={l("Ondoa", "Remove")} className="h-12 w-12 rounded-full bg-black/5">🗑️</button>}</div>)}<div className={`${box} space-y-4`}><Field label={l("Barua pepe ya msaidizi", "Helper's email")}><Text value={email} set={setEmail} max={80} type="email" mode="email" /></Field><Field label={l("Nenosiri la kuanzia", "Starting password")} help={l("Herufi 8 au zaidi", "8 characters or more")}><input type="text" autoComplete="off" value={pw} onChange={(e) => setPw(e.target.value)} className={input} /></Field><button disabled={busy || !email || pw.length < 8} onClick={async () => { if (await save(() => addHelper(email, pw))) { setEmail(""); setPw(""); } }} className={orange}>{l("Ongeza msaidizi", "Add helper")}</button></div>{del && <Ask title={l("Mwondoe msaidizi huyu?", "Remove this helper?")} yes={l("Ndiyo", "Yes")} no={l("Hapana", "No")} onNo={() => setDel(null)} onYes={async () => { await save(() => deleteRow("staff", del), l("Ameondolewa", "Removed")); setDel(null); }} />}</Frame>;
+  const { l, d, me, bad } = useDuka(); const { busy, save } = useSave();
+  const [email, setEmail] = useState(""), [del, setDel] = useState<string | null>(null), [link, setLink] = useState<{ email: string; url: string } | null>(null), [copied, setCopied] = useState(false);
+  const invite = (to: string) => save(async () => { const r = await inviteHelper(to); if (r.ok) { setLink({ email: to, url: r.data }); setCopied(false); setEmail(""); } return r; }, l("Kiungo kiko tayari ✓", "Link ready ✓"));
+  const text = link ? l(`Karibu ${d.settings.name}! Fungua kiungo hiki uchague nenosiri lako: ${link.url}`, `Welcome to ${d.settings.name}! Open this link to choose your password: ${link.url}`) : "";
+  return <Frame title={l("Wasaidizi", "Helpers")} back={back}><p className="text-black/70">{l("Msaidizi anaweza kuongeza viatu na kushughulikia oda. Hawezi kubadilisha mipangilio ya duka. Anachagua nenosiri lake mwenyewe.", "A helper can add shoes and handle orders. They can't change shop settings. They choose their own password.")}</p>
+    {link && <div className={`${box} space-y-3 ring-4 ring-accent`}><p className="text-xl font-bold">{l("Mtumie kiungo hiki", "Send them this link")}</p><p className="break-all text-black/65">{link.email}</p><a href={waLink("", text)} target="_blank" rel="noreferrer" className={`${big} bg-[#25d366]`}>{l("Tuma kwa WhatsApp", "Send on WhatsApp")}</a><button onClick={async () => { try { await navigator.clipboard.writeText(link.url); setCopied(true); } catch { bad("failed"); } }} className={`${big} bg-black/5`}>{copied ? l("Imenakiliwa ✓", "Copied ✓") : l("Nakili kiungo", "Copy link")}</button><p className="text-sm text-black/65">{l("Kinatumika mara moja na kinaisha muda haraka. Mtumie huyo mtu tu.", "It works once and expires soon. Send it only to that person.")}</p></div>}
+    {d.staff.map((s) => <div key={s.user_id} className={`${box} flex items-center gap-3`}><div className="min-w-0 flex-1"><p className="break-all font-bold">{s.email}</p><p className="text-black/65">{s.role === "owner" ? l("Mmiliki", "Owner") : l("Msaidizi", "Helper")}</p>{s.role === "helper" && <button disabled={busy} onClick={() => invite(s.email)} className="min-h-11 font-semibold underline">{l("Kiungo kipya cha nenosiri", "New password link")}</button>}</div>{s.user_id !== me.user_id && <button onClick={() => setDel(s.user_id)} aria-label={l("Ondoa", "Remove")} className="h-12 w-12 rounded-full bg-black/5">🗑️</button>}</div>)}
+    <div className={`${box} space-y-4`}><Field label={l("Barua pepe ya msaidizi", "Helper's email")}><Text value={email} set={setEmail} max={80} type="email" mode="email" /></Field><button disabled={busy || !/^\S+@\S+\.\S+$/.test(email.trim())} onClick={() => invite(email.trim())} className={orange}>{l("Tengeneza kiungo cha mwaliko", "Make invite link")}</button></div>
+    {del && <Ask title={l("Mwondoe msaidizi huyu?", "Remove this helper?")} yes={l("Ndiyo", "Yes")} no={l("Hapana", "No")} onNo={() => setDel(null)} onYes={async () => { await save(() => deleteRow("staff", del), l("Ameondolewa", "Removed")); setDel(null); }} />}</Frame>;
 }
 
 function Account({ back }: Go) {

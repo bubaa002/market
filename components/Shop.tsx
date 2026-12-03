@@ -2,12 +2,13 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { money } from "@/lib/format";
 import type { Card, Colour, Lang, Settings, Variant } from "@/lib/types";
-import { words } from "@/lib/words";
+import { wordsFor, type Words } from "@/lib/words";
+import { usePreview } from "./Preview";
 
 export type Line = { id: string; slug: string; name: string; colour: string; size: number; price: number; image: string; bg: string; qty: number; max: number };
 export type Pick = { p: Card; c: Colour } | null;
 type Ctx = {
-  lang: Lang; t: (typeof words)["en"]; settings: Settings; price: (n: number) => string;
+  lang: Lang; t: Words; settings: Settings; price: (n: number) => string;
   lines: Line[]; add: (p: Card, c: Colour, v: Variant) => void; setQty: (id: string, qty: number) => void; drop: (id: string) => void; clear: () => void; count: number; total: number;
   open: boolean; setOpen: (o: boolean) => void; pick: Pick; setPick: (p: Pick) => void; toast: string; bump: number; ready: boolean;
   wish: string[]; toggleWish: (id: string) => void;
@@ -19,8 +20,9 @@ export const buzz = (ms = 20) => { try { navigator.vibrate?.(ms); } catch { /* n
 const read = <T,>(k: string, fallback: T): T => { try { const v = JSON.parse(localStorage.getItem(k) ?? "null"); return Array.isArray(v) ? (v as T) : fallback; } catch { return fallback; } };
 const write = (k: string, v: unknown) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* private mode */ } };
 
-export function ShopProvider({ lang, settings, children }: { lang: Lang; settings: Settings; children: React.ReactNode }) {
-  const t = words[lang];
+export function ShopProvider({ lang, settings: saved, children }: { lang: Lang; settings: Settings; children: React.ReactNode }) {
+  const settings = usePreview(saved);
+  const t = useMemo(() => wordsFor(lang, settings.texts), [lang, settings.texts]);
   const [lines, setLines] = useState<Line[]>([]);
   const [wish, setWish] = useState<string[]>([]);
   const [ready, setReady] = useState(false);

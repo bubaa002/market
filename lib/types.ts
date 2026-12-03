@@ -14,10 +14,12 @@ export type StoreLoc = { id: string; name: string; address: string; directions: 
 export type Zone = { id: string; name: string; fee: number; eta: string };
 export type Page = { slug: string; title: string; title_sw: string; body: string; body_sw: string };
 export type Post = { id: string; slug: string; title: string; excerpt: string; body: string; image: string; live: boolean; created_at: string };
+export type Texts = Record<string, { en?: string; sw?: string }>;
 export type Accent = "ember" | "cobalt" | "forest" | "plum" | "ink";
 export type Settings = {
   plan: "duka" | "pro"; name: string; tagline: string; currency: string; whatsapp: string; email: string; city: string; logo_url: string;
   instagram: string; tiktok: string; facebook: string; announcements: string[]; accent: Accent; hero_product_id: string | null;
+  texts: Texts; strip: string[]; hidden: string[]; hero_word: string;
   drop_title: string; drop_at: string | null; free_delivery_over: number; return_days: number; guarantee: string; welcome_code?: string;
 };
 export type Base = { settings: Settings; categories: Category[]; stores: StoreLoc[]; zones: Zone[]; pages: Page[]; posts: Post[] };

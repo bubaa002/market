@@ -25,7 +25,7 @@ const { data: s, error } = await admin.from("settings").select("*").single();
 if (error) { console.error(`✗ Can't read settings: ${error.message}`); process.exit(1); }
 ok(s.plan === env.STORE_PLAN, `Plan: ${s.plan}`, `Plan is ${s.plan} but STORE_PLAN is ${env.STORE_PLAN}. Run setup:store`);
 ok(/^255[67]\d{8}$/.test(s.whatsapp) && !/^255700000000$/.test(s.whatsapp), "WhatsApp number", `WhatsApp number is missing or not real (${s.whatsapp || "empty"})`);
-ok(s.name !== "My Shop", `Shop name: ${s.name}`, "The shop name is still My Shop");
+ok(!["My Shop", "STRYDE"].includes(s.name), `Shop name: ${s.name}`, `The shop name is still ${s.name}`);
 const { data: staff } = await admin.from("staff").select("role");
 ok(staff?.some((x) => x.role === "owner"), "Owner login", "No owner login. Run setup:store -- --owner email");
 const { data: stores } = await admin.from("stores").select("name, lat, lng");

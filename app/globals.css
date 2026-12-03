@@ -47,3 +47,10 @@ body { @apply bg-cream font-body text-ink antialiased; -webkit-tap-highlight-col
   html { scroll-behavior: auto; }
   *, ::before, ::after, ::backdrop { animation: none !important; transition: none !important; }
 }
+
+/* the owner's editor: words that can be tapped */
+[data-studio] [data-edit], [data-studio] [data-go] { cursor: pointer; pointer-events: auto !important; border-radius: 6px; outline: 1.5px dashed transparent; outline-offset: 3px; transition: outline-color .2s; }
+[data-studio] [data-edit] { outline-color: color-mix(in srgb, currentColor 35%, transparent); }
+[data-studio] [data-edit]:hover, [data-studio] [data-go]:hover { outline-color: currentColor; }
+[data-studio] [data-edit-on] { outline: 3px solid var(--accent) !important; }
+[data-studio] div[data-edit] { outline-offset: -4px; border-radius: 0; }
