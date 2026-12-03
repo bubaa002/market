@@ -22,8 +22,8 @@ export default function Duka({ start, me, lang0, demo }: { start: DukaData; me: 
   const reload = useCallback(async () => { const r = await getData().catch(() => null); if (r?.ok) setD(r.data.data); else if (r && r.error === "not_allowed") router.refresh(); }, [router]);
   const bad = (code: string, detail?: string) => { if (code === "not_allowed") router.refresh(); say(errorText(l, code, detail), { bad: true }); };
   // the phone's back button moves between screens
-  const go = useCallback((v: string) => { window.location.hash = v === "home" ? "" : v; }, []);
-  useEffect(() => { const f = () => { setView(decodeURIComponent(window.location.hash.slice(1)) || "home"); window.scrollTo({ top: 0 }); }; f(); window.addEventListener("hashchange", f); return () => window.removeEventListener("hashchange", f); }, []);
+  const go = useCallback((v: string) => { window.history.pushState(null, "", v === "home" ? "/duka" : `/duka#${v}`); setView(v); window.scrollTo({ top: 0 }); }, []);
+  useEffect(() => { const f = () => setView(decodeURIComponent(window.location.hash.slice(1)) || "home"); f(); window.addEventListener("popstate", f); return () => window.removeEventListener("popstate", f); }, []);
   useEffect(() => { const id = setInterval(() => { if (document.visibilityState === "visible") void reload(); }, 60000); const f = () => { if (document.visibilityState === "visible") void reload(); }; document.addEventListener("visibilitychange", f); return () => { clearInterval(id); document.removeEventListener("visibilitychange", f); }; }, [reload]);
 
   const [a, b] = view.split("/");

@@ -75,8 +75,8 @@ export default function StreetMap({ spots = [], active, onSpot, pin, onPin, cent
 
   return (
     <div className={`relative overflow-hidden rounded-3xl bg-[#e3e0da] ${className}`}>
-      <div ref={box} className={`absolute inset-0 ${state === "off" ? "hidden" : ""}`} />
-      {state !== "ok" && <p role="status" className="absolute inset-0 grid place-items-center p-6 text-center font-semibold text-black/65">{state === "load" ? t.loadingMap : t.mapOff}</p>}
+      <div ref={box} className={`!absolute inset-0 h-full w-full ${state === "off" ? "hidden" : ""}`} />
+      {state !== "ok" && <p role="status" className="pointer-events-none absolute inset-0 grid place-items-center p-6 text-center font-semibold text-black/65">{state === "load" ? t.loadingMap : t.mapOff}</p>}
     </div>
   );
 }
