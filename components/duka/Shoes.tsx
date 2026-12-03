@@ -1,4 +1,5 @@
 "use client";
+import Icon from "./Icon";
 import { useRef, useState } from "react";
 import { readProducts } from "@/lib/csv";
 import { saveProduct, setProduct } from "@/lib/duka-actions";
@@ -36,7 +37,7 @@ export default function Shoes({ only }: { only?: string }) {
       <div className="flex items-end justify-between"><h1 className="text-4xl font-bold">{only === "low" ? l("Vinavyoisha", "Running low") : l("Viatu", "Shoes")}</h1><p className="text-black/65">{pro ? d.products.length : `${d.products.length} / 60`}</p></div>
       <button onClick={() => go("new")} className={`${orange} mt-4`}><span className="text-3xl leading-none">+</span>{l("Ongeza kiatu", "Add a shoe")}</button>
       {d.products.length > 6 && <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={l("Tafuta kiatu…", "Find a shoe…")} aria-label={l("Tafuta", "Search")} className={`${input} mt-4`} />}
-      {!list.length && <div className={`${box} mt-6 py-12 text-center`}><p className="text-5xl" aria-hidden>👟</p><p className="mt-3 text-xl font-bold">{l("Hakuna viatu hapa", "No shoes here")}</p></div>}
+      {!list.length && <div className={`${box} mt-6 py-12 text-center`}><p><Icon n="shoe" size={48} /></p><p className="mt-3 text-xl font-bold">{l("Hakuna viatu hapa", "No shoes here")}</p></div>}
       <ul className="mt-5 space-y-3">{list.map((p) => {
         const n = stockOf(p), c = p.colours[0];
         return (
@@ -44,19 +45,19 @@ export default function Shoes({ only }: { only?: string }) {
             <button onClick={() => go(`edit/${p.id}`)} className="flex w-full gap-4 p-3 text-left">
               <span className="relative h-24 w-24 shrink-0 overflow-hidden rounded-2xl" style={{ background: c?.bg ?? "#e8e5e1" }}>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                {c?.images[0] ? <img src={c.images[0]} alt="" className={`h-full w-full object-cover ${p.status !== "live" || !n ? "opacity-60 grayscale" : ""}`} /> : <span className="grid h-full place-items-center text-4xl">📷</span>}
+                {c?.images[0] ? <img src={c.images[0]} alt="" className={`h-full w-full object-cover ${p.status !== "live" || !n ? "opacity-60 grayscale" : ""}`} /> : <span className="grid h-full place-items-center text-black/40"><Icon n="camera" size={32} /></span>}
               </span>
               <span className="min-w-0 flex-1"><span className="block break-words text-lg font-bold leading-tight">{p.name || l("(bila jina)", "(no name)")}</span><span className="mt-1 block text-lg font-semibold">{money(p.price, d.settings.currency)}</span>
                 <span className="mt-1 flex flex-wrap gap-1.5 text-sm font-semibold">{p.status === "draft" && <span className="rounded-full bg-[#fff3c4] px-2.5 py-0.5">{l("Rasimu", "Draft")}</span>}{p.status === "hidden" && <span className="rounded-full bg-black/10 px-2.5 py-0.5">{l("Imefichwa", "Hidden")}</span>}<span className={`rounded-full px-2.5 py-0.5 ${n === 0 ? "bg-danger text-white" : n <= 2 ? "bg-[#fff3c4]" : "bg-[#d9f0e2]"}`}>{n === 0 ? l("Imeisha", "Sold out") : l(`jozi ${n}`, n === 1 ? "1 pair" : `${n} pairs`)}</span></span></span>
             </button>
-            <div className="grid grid-cols-2 border-t border-black/10 font-semibold"><button disabled={!!busy} onClick={() => go(`edit/${p.id}`)} className="min-h-14">✏️ {l("Badilisha", "Change")}</button><button disabled={!!busy} aria-expanded={open === p.id} onClick={() => setOpen(open === p.id ? "" : p.id)} className="min-h-14 border-l border-black/10">⋯ {l("Zaidi", "More")}</button></div>
+            <div className="grid grid-cols-2 border-t border-black/10 font-semibold"><button disabled={!!busy} onClick={() => go(`edit/${p.id}`)} className="min-h-14"><Icon n="edit" /> {l("Badilisha", "Change")}</button><button disabled={!!busy} aria-expanded={open === p.id} onClick={() => setOpen(open === p.id ? "" : p.id)} className="min-h-14 border-l border-black/10">⋯ {l("Zaidi", "More")}</button></div>
             {open === p.id && <div className="grid border-t border-black/10 text-lg font-semibold [&>button]:min-h-14 [&>button]:px-5 [&>button]:text-left">
-              <button onClick={() => go(`copy/${p.id}`)}>📄 {l("Nakili (kiatu kinachofanana)", "Copy (similar shoe)")}</button>
-              {p.status === "live" && <button onClick={() => act(p, "hide", l("Kimefichwa", "Hidden"), "show")}>🙈 {l("Ficha kwa sasa", "Hide for now")}</button>}
-              {p.status === "hidden" && <button onClick={() => act(p, "show", l("Kinaonekana dukani ✓", "Back in the shop ✓"), "hide")}>👁️ {l("Onyesha dukani", "Show in shop")}</button>}
-              {n > 0 && <button onClick={() => act(p, "sold_out", l("Saizi zote zimewekwa 0", "All sizes set to 0"))}>⛔ {l("Vyote vimeisha", "All sold out")}</button>}
+              <button onClick={() => go(`copy/${p.id}`)}><Icon n="copy" /> {l("Nakili (kiatu kinachofanana)", "Copy (similar shoe)")}</button>
+              {p.status === "live" && <button onClick={() => act(p, "hide", l("Kimefichwa", "Hidden"), "show")}><Icon n="hide" /> {l("Ficha kwa sasa", "Hide for now")}</button>}
+              {p.status === "hidden" && <button onClick={() => act(p, "show", l("Kinaonekana dukani ✓", "Back in the shop ✓"), "hide")}><Icon n="eye" /> {l("Onyesha dukani", "Show in shop")}</button>}
+              {n > 0 && <button onClick={() => act(p, "sold_out", l("Saizi zote zimewekwa 0", "All sizes set to 0"))}><Icon n="ban" /> {l("Vyote vimeisha", "All sold out")}</button>}
               {p.status === "live" && <a href={`/p/${p.slug}`} target="_blank" className="flex min-h-14 items-center px-5">↗ {l("Kiangalie dukani", "View in shop")}</a>}
-              <button className="text-danger" onClick={() => act(p, "delete", l("Kimefutwa", "Deleted"), "restore")}>🗑️ {l("Futa", "Delete")}</button>
+              <button className="text-danger" onClick={() => act(p, "delete", l("Kimefutwa", "Deleted"), "restore")}><Icon n="trash" /> {l("Futa", "Delete")}</button>
             </div>}
           </li>
         );

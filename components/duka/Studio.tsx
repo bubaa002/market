@@ -1,4 +1,5 @@
 "use client";
+import Icon, { type IconName } from "./Icon";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { setLang as rememberLang } from "@/lib/actions";
 import { saveSettings } from "@/lib/duka-actions";
@@ -72,16 +73,16 @@ export default function Studio({ back }: { back: () => void }) {
   const url = (p: string) => (p === "shoe" ? (shoe ? `/p/${shoe.slug}` : "/c/all") : p);
   const show = (p: string) => { setPath(p); if (frame.current) frame.current.src = url(p); };
 
-  const tools: [string, string, string, string][] = [
-    ["name", "Aa", l("Jina na nembo", "Name & logo"), shown.name],
-    ["announcements", "→", l("Maneno yanayopita juu", "Moving words at the top"), shown.announcements.join(" · ")],
-    ["strip", "⇄", l("Maneno makubwa yanayopita", "Big moving words"), (shown.strip.length ? shown.strip : [shown.tagline]).join(" · ")],
-    ["colour", "●", l("Rangi ya duka", "Shop colour"), ""],
-    ["hero", "★", l("Kiatu cha mbele", "Front shoe"), d.products.find((p) => p.id === shown.hero_product_id)?.name ?? l("Kipya zaidi", "Newest")],
-    ["parts", "◫", l("Sehemu za ukurasa", "Page sections"), shown.hidden.length ? l(`${shown.hidden.length} zimefichwa`, `${shown.hidden.length} hidden`) : l("Zote zinaonekana", "All showing")],
-    ["words", "T", l("Maneno mengine yote", "All other words"), l("Vitufe, menyu, oda…", "Buttons, menu, order…")],
+  const tools: [string, IconName, string, string][] = [
+    ["name", "name", l("Jina na nembo", "Name & logo"), shown.name],
+    ["announcements", "line", l("Maneno yanayopita juu", "Moving words at the top"), shown.announcements.join(" · ")],
+    ["strip", "big", l("Maneno makubwa yanayopita", "Big moving words"), (shown.strip.length ? shown.strip : [shown.tagline]).join(" · ")],
+    ["colour", "palette", l("Rangi ya duka", "Shop colour"), ""],
+    ["hero", "shoe", l("Kiatu cha mbele", "Front shoe"), d.products.find((p) => p.id === shown.hero_product_id)?.name ?? l("Kipya zaidi", "Newest")],
+    ["parts", "layout", l("Sehemu za ukurasa", "Page sections"), shown.hidden.length ? l(`${shown.hidden.length} zimefichwa`, `${shown.hidden.length} hidden`) : l("Zote zinaonekana", "All showing")],
+    ["words", "text", l("Maneno mengine yote", "All other words"), l("Vitufe, menyu, oda…", "Buttons, menu, order…")],
   ];
-  const badge = (k: string, g: string) => <span aria-hidden className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-ink font-display text-xl text-white" style={k === "colour" ? { background: PALETTES[shown.accent][0], color: PALETTES[shown.accent][1] } : undefined}>{g}</span>;
+  const badge = (k: string, g: IconName) => <span aria-hidden className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-ink font-display text-xl text-white" style={k === "colour" ? { background: PALETTES[shown.accent][0], color: PALETTES[shown.accent][1] } : undefined}><Icon n={g} size={24} /></span>;
   const title = !panel ? "" : tools.find((x) => x[0] === panel)?.[2] ?? (panel.startsWith("go:") ? l("Inabadilishwa kwingine", "Changed somewhere else") : ["hero_word", "city", "tagline"].includes(panel) ? tools[0][2] : panel === "drop_title" ? l("Toleo lijalo", "Next drop") : l("Badilisha maneno", "Change the words"));
 
   return (
@@ -110,7 +111,7 @@ export default function Studio({ back }: { back: () => void }) {
           ) : (
             <form key={panel} onSubmit={(e) => { e.preventDefault(); void save(); }}>
               <div className="sticky top-0 z-10 flex items-center gap-2 bg-cream/95 px-4 py-3 backdrop-blur">
-                <button type="button" aria-label={l("Funga", "Close")} onClick={() => open(null)} className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-white text-xl shadow-sm">✕</button>
+                <button type="button" aria-label={l("Funga", "Close")} onClick={() => open(null)} className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-white shadow-sm"><Icon n="close" /></button>
                 <h2 className="min-w-0 flex-1 truncate text-lg font-bold">{title}</h2>
                 {!panel.startsWith("go:") && panel !== "words" && <button disabled={!dirty || busy} className="min-h-11 shrink-0 rounded-full bg-accent px-6 font-bold text-accent-ink transition active:scale-95 disabled:opacity-35">{busy ? "…" : l("Hifadhi", "Save")}</button>}
               </div>
