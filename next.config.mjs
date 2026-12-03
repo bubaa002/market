@@ -15,7 +15,7 @@ const csp = [
 const config = {
   poweredByHeader: false,
   serverExternalPackages: ["@electric-sql/pglite"],
-  outputFileTracingIncludes: { "/**": ["./supabase/migrations/0001_store.sql", "./supabase/seed/*.sql", "./node_modules/@electric-sql/pglite/dist/**"] },
+  outputFileTracingIncludes: { "/**": ["./supabase/migrations/*.sql", "./supabase/seed/*.sql", "./node_modules/@electric-sql/pglite/dist/**"] },
   experimental: { serverActions: { bodySizeLimit: "4mb" } },
   images: {
     remotePatterns: supabase ? [{ protocol: "https", hostname: supabase.hostname, pathname: "/storage/v1/object/public/photos/**" }] : [],

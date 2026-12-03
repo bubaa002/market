@@ -21,7 +21,7 @@ export async function openDb({ demo = true }: { demo?: boolean } = {}) {
   const db = new PGlite({ extensions: { pgcrypto } });
   await db.exec(SUPABASE_STUB);
   await db.exec(sql("migrations/0001_store.sql"));
-  await db.exec(sql("seed/pages.sql"));
+  await db.exec(sql("migrations/0003_pages.sql"));
   if (demo) {
     await db.exec(sql("seed/demo.sql"));
     await db.query("insert into auth.users values ($1, 'demo@example.com')", [DEMO_OWNER]);
