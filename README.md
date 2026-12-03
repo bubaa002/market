@@ -22,4 +22,4 @@ Without Supabase keys the site runs on sample data in memory (development, or `D
 | `docs/PRICING.md` | The two plans and the rules that protect you |
 | `docs/OWNER-GUIDE.md` | One page for the owner |
 
-The plan (`duka` or `pro`) is stored in the database. Change `STORE_PLAN` and run `npm run setup:store` to upgrade.
+The plan (`duka` or `pro`) is stored in the database. To upgrade, change `STORE_PLAN` in Vercel and redeploy.

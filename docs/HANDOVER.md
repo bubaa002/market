@@ -25,24 +25,24 @@ npm install
 ```
 
 ## 3. Database
-```
-npx supabase login
-npx supabase link --project-ref PROJECT_REF
-npx supabase db push
-```
-In Supabase:
+In Vercel: Storage > Create Storage > **Supabase**, region Frankfurt, connect it to the project for Production. Vercel then holds the Supabase keys, and **every production deploy sets up and updates the tables by itself**. It stops without changing anything if the database already belongs to something else.
+
+Then in Supabase:
 - Authentication > Sign In / Providers: turn **off** "Allow new users to sign up".
-- Authentication > Attack protection: turn on leaked password protection (Pro).
+- Authentication > Users > Add user: the owner's email and a first password, with "Auto confirm user" on. The owner types the password.
 - Advisors > Security: nothing red.
 
-Do **not** run `supabase/seed/demo.sql` for a client.
+## 4. Settings in Vercel
+Settings > Environment Variables, Production:
 
-## 4. Keys
-Copy `.env.example` to `.env.local` and fill it in. Put the same values in Vercel > Settings > Environment Variables, marking `SUPABASE_SECRET_KEY` and `CRON_SECRET` as sensitive. Never commit `.env.local`.
-```
-npm run setup:store -- --owner owner@email.com --name "Shop name"
-```
-It prints the owner's first password once. Give it to them in person.
+| Name | Value |
+|---|---|
+| `STORE_PLAN` | `duka` or `pro` |
+| `OWNER_EMAIL` | the owner's email from step 3 |
+| `NEXT_PUBLIC_SITE_URL` | the shop's final address |
+| `CRON_SECRET` | any long random text, marked sensitive |
+
+Never set `SAMPLE_SHOP` or `DEMO_MODE` for a client. For the checks in step 7, keep a copy of the keys in `.env.local` on your computer and delete it at handover.
 
 ## 5. Put it online
 1. Vercel > Add project > the client's repository. The keys must be there before the first build.
@@ -68,7 +68,7 @@ Everything must be ✓. Then, on a real phone: order a shoe, send the WhatsApp m
 - [ ] You removed yourself (unless they pay for care)
 
 ## Later
-- **Upgrade to Pro:** set `STORE_PLAN=pro`, run `npm run setup:store`.
+- **Upgrade to Pro:** set `STORE_PLAN=pro` in Vercel and redeploy.
 - **Forgotten password:** `npm run setup:store -- --owner EMAIL --reset-password`
 - **Supabase says paused (free plan):** open the project in Supabase and press Restore.
-- **Get new features:** `git remote add product https://github.com/bubaa002/market.git`, `git fetch product`, `git merge product/main`, `npx supabase db push`, test, push.
+- **Get new features:** `git remote add product https://github.com/bubaa002/market.git`, `git fetch product`, `git merge product/main`, test, push.
